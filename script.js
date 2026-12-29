@@ -7,11 +7,24 @@
      locally in this browser (view & export at leads.html). */
   const LEAD_ENDPOINT = '';
   const WHATSAPP_NUMBER = '447853641567';
+  const MAX_LEADS = 500;
+  const MIN_FILL_MS = 1500; // Anti-bot: ignore instant automated submissions
 
   const $ = (s, root = document) => root.querySelector(s);
   const $$ = (s, root = document) => [...root.querySelectorAll(s)];
   const toast = $('#toast');
   let toastTimer;
+
+  /* Safe storage — works even when cookies/localStorage are blocked */
+  function storageGet(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+  function storageSet(key, val) {
+    try { localStorage.setItem(key, val); return true; } catch (e) { return false; }
+  }
+  function storageRemove(key) {
+    try { localStorage.removeItem(key); } catch (e) { /* no-op */ }
+  }
 
   function showToast(msg) {
     if (!toast) return;
@@ -25,13 +38,25 @@
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
 
+  function makeRef() {
+    let n;
+    if (window.crypto && window.crypto.getRandomValues) {
+      const buf = new Uint32Array(1);
+      window.crypto.getRandomValues(buf);
+      n = 1000 + (buf[0] % 9000);
+    } else {
+      n = Math.floor(1000 + Math.random() * 9000);
+    }
+    return 'VSL-' + n;
+  }
+
   function initCookieBanner() {
     const banner = $('#cookieBanner');
     if (!banner) return;
     const key = 'visalade_cookie_choice';
-    if (!localStorage.getItem(key)) setTimeout(() => banner.classList.add('is-visible'), 1400);
+    if (!storageGet(key)) setTimeout(() => banner.classList.add('is-visible'), 1400);
     const set = choice => {
-      localStorage.setItem(key, choice);
+      storageSet(key, choice);
       banner.classList.remove('is-visible');
       showToast(choice === 'accepted' ? 'Preferences saved.' : 'Essential cookies only — preferences saved.');
     };
@@ -48,17 +73,20 @@
     if (navbar) navbar.classList.toggle('scrolled', window.scrollY > 20);
   }, { passive: true });
 
+  function closeMenu() {
+    if (!navbar || !hamburger) return;
+    navbar.classList.remove('menu-open');
+    hamburger.classList.remove('active');
+    hamburger.setAttribute('aria-expanded', 'false');
+  }
+
   if (hamburger && navbar) {
     hamburger.addEventListener('click', () => {
       const open = navbar.classList.toggle('menu-open');
       hamburger.classList.toggle('active', open);
       hamburger.setAttribute('aria-expanded', String(open));
     });
-    $$('.nav-links a').forEach(a => a.addEventListener('click', () => {
-      navbar.classList.remove('menu-open');
-      hamburger.classList.remove('active');
-      hamburger.setAttribute('aria-expanded', 'false');
-    }));
+    $$('.nav-links a').forEach(a => a.addEventListener('click', closeMenu));
   }
 
   /* ---------- Scroll reveal ---------- */
@@ -81,8 +109,12 @@
   $$('[data-chip-group]').forEach(group => {
     const hidden = $('input[type="hidden"]', group.parentElement);
     $$('.chip', group).forEach(chip => chip.addEventListener('click', () => {
-      $$('.chip', group).forEach(c => c.classList.remove('is-selected'));
+      $$('.chip', group).forEach(c => {
+        c.classList.remove('is-selected');
+        c.setAttribute('aria-pressed', 'false');
+      });
       chip.classList.add('is-selected');
+      chip.setAttribute('aria-pressed', 'true');
       if (hidden) hidden.value = chip.dataset.value;
     }));
   });
@@ -109,8 +141,12 @@
   }
 
   regionTabs.forEach(tab => tab.addEventListener('click', () => {
-    regionTabs.forEach(t => t.classList.remove('is-active'));
+    regionTabs.forEach(t => {
+      t.classList.remove('is-active');
+      t.setAttribute('aria-selected', 'false');
+    });
     tab.classList.add('is-active');
+    tab.setAttribute('aria-selected', 'true');
     activeRegion = tab.dataset.region;
     filterCountries();
   }));
@@ -121,8 +157,12 @@
     if (resetBtn) resetBtn.addEventListener('click', () => {
       destSearch.value = '';
       activeRegion = 'all';
-      regionTabs.forEach(t => t.classList.toggle('is-active', t.dataset.region === 'all'));
+      regionTabs.forEach(t => {
+        t.classList.toggle('is-active', t.dataset.region === 'all');
+        t.setAttribute('aria-selected', String(t.dataset.region === 'all'));
+      });
       filterCountries();
+      destSearch.focus();
     });
   }
 
@@ -130,8 +170,12 @@
   const profileTabs = $$('.profile-tab');
   const profilePanels = $$('.profile-panel');
   profileTabs.forEach(tab => tab.addEventListener('click', () => {
-    profileTabs.forEach(t => t.classList.remove('is-active'));
+    profileTabs.forEach(t => {
+      t.classList.remove('is-active');
+      t.setAttribute('aria-selected', 'false');
+    });
     tab.classList.add('is-active');
+    tab.setAttribute('aria-selected', 'true');
     profilePanels.forEach(p => p.hidden = p.dataset.panel !== tab.dataset.profile);
   }));
 
@@ -161,9 +205,13 @@
     lastFocused = document.activeElement;
     modalForm.reset();
     modalForm.elements.source.value = source;
+    modalForm.dataset.loaded = String(Date.now());
     modalFormView.hidden = false;
     modalSuccess.hidden = true;
-    $$('.chip', modalForm).forEach((c, i) => c.classList.toggle('is-selected', i === 0));
+    $$('.chip', modalForm).forEach((c, i) => {
+      c.classList.toggle('is-selected', i === 0);
+      c.setAttribute('aria-pressed', String(i === 0));
+    });
     $('input[name="purpose"]', modalForm).value = 'Tourism / Holiday';
 
     if (country) setSelectValue(modalDest, country);
@@ -194,7 +242,19 @@
 
   $$('[data-close-modal]').forEach(el => el.addEventListener('click', closeModal));
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && modal && modal.classList.contains('is-open')) closeModal();
+    if (e.key === 'Escape') {
+      closeMenu();
+      if (modal && modal.classList.contains('is-open')) closeModal();
+    }
+    /* Focus trap inside open modal */
+    if (e.key === 'Tab' && modal && modal.classList.contains('is-open')) {
+      const focusables = $$('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled])', $('.modal-panel'))
+        .filter(el => el.offsetParent !== null);
+      if (!focusables.length) return;
+      const first = focusables[0], last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
   });
 
   /* Any element with data-country or [data-open-form] opens the form */
@@ -214,12 +274,11 @@
     });
   }));
 
-  /* ---------- Lead capture ---------- */
+  /* ---------- Lead capture & validation ---------- */
   function validate(form) {
     let valid = true;
     let firstInvalid = null;
-    $$('input[required], select[required]', form).forEach(field => {
-      const bad = field.type === 'checkbox' ? !field.checked : !field.value.trim();
+    const flag = (field, bad) => {
       if (field.type === 'checkbox') {
         const consent = field.closest('.consent');
         if (consent) consent.classList.toggle('is-invalid', bad);
@@ -230,6 +289,23 @@
         valid = false;
         if (!firstInvalid) firstInvalid = field;
       }
+    };
+
+    $$('input[required], select[required]', form).forEach(field => {
+      const val = field.type === 'checkbox' ? '' : field.value.trim();
+      let bad = field.type === 'checkbox' ? !field.checked : !val;
+      if (!bad && field.type === 'email') {
+        bad = !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val);
+      }
+      if (!bad && field.type === 'tel') {
+        const digits = val.replace(/\D/g, '');
+        bad = digits.length < 7 || digits.length > 16 || /[^0-9+\s()\-]/.test(val);
+      }
+      if (!bad && field.name === 'name') {
+        bad = val.length < 2 || val.length > 100;
+      }
+      if (!bad && val.length > 180) bad = true;
+      flag(field, bad);
     });
     if (firstInvalid) firstInvalid.focus();
     return valid;
@@ -238,9 +314,10 @@
   function saveLead(lead) {
     try {
       const key = 'visalade_leads';
-      const leads = JSON.parse(localStorage.getItem(key) || '[]');
+      const leads = JSON.parse(storageGet(key) || '[]');
+      if (!Array.isArray(leads)) throw new Error('Corrupt lead store');
       leads.unshift(lead);
-      localStorage.setItem(key, JSON.stringify(leads.slice(0, 500)));
+      storageSet(key, JSON.stringify(leads.slice(0, MAX_LEADS)));
     } catch (e) {
       console.warn('Local lead storage unavailable.', e);
     }
@@ -271,6 +348,8 @@
   }
 
   $$('.lead-form').forEach(form => {
+    if (!form.dataset.loaded) form.dataset.loaded = String(Date.now());
+    let submitting = false;
     $$('input, select', form).forEach(f => f.addEventListener('input', () => {
       f.classList.remove('is-invalid');
       const consent = f.closest('.consent');
@@ -279,6 +358,13 @@
 
     form.addEventListener('submit', async e => {
       e.preventDefault();
+      if (submitting) return;
+
+      /* Honeypot & instant-bot gate: discard silently */
+      const honeypot = $('input[name="website"]', form);
+      if ((honeypot && honeypot.value.trim()) || Date.now() - Number(form.dataset.loaded || 0) < MIN_FILL_MS) {
+        return;
+      }
       if (!validate(form)) {
         showToast('Please complete the highlighted fields.');
         return;
@@ -286,32 +372,36 @@
 
       const fd = new FormData(form);
       const lead = {
-        ref: 'VSL-' + Math.floor(1000 + Math.random() * 9000),
+        ref: makeRef(),
         timestamp: new Date().toISOString(),
-        destination: fd.get('destination') || '',
-        purpose: fd.get('purpose') || '',
-        package: fd.get('package') || '',
-        name: (fd.get('name') || '').trim(),
-        email: (fd.get('email') || '').trim(),
-        phone: (fd.get('phone') || '').trim(),
-        source: fd.get('source') || 'Website',
+        destination: String(fd.get('destination') || '').trim().slice(0, 80),
+        purpose: String(fd.get('purpose') || '').trim().slice(0, 80),
+        package: String(fd.get('package') || '').trim().slice(0, 120),
+        name: String(fd.get('name') || '').trim().slice(0, 100),
+        email: String(fd.get('email') || '').trim().slice(0, 150),
+        phone: String(fd.get('phone') || '').trim().slice(0, 30),
+        source: String(fd.get('source') || 'Website').trim().slice(0, 80),
         consent: fd.get('consent') === 'on' ? 'Yes' : 'No'
       };
 
       const btn = $('button[type="submit"]', form);
       const original = btn.innerHTML;
+      submitting = true;
       btn.disabled = true;
       btn.innerHTML = '<svg class="ico spin" aria-hidden="true"><use href="assets/icons.svg#spinner"/></svg> Checking your route…';
 
+      let remoteFailed = false;
       try {
         if (LEAD_ENDPOINT) {
-          await fetch(LEAD_ENDPOINT, {
+          const res = await fetch(LEAD_ENDPOINT, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
             body: JSON.stringify(lead)
           });
+          if (!res.ok) throw new Error('Endpoint returned ' + res.status);
         }
       } catch (err) {
+        remoteFailed = true;
         console.warn('Remote lead endpoint unavailable — saved locally.', err);
       }
 
@@ -319,9 +409,15 @@
       btn.disabled = false;
       btn.innerHTML = original;
       form.reset();
-      $$('.chip', form).forEach((c, i) => c.classList.toggle('is-selected', i === 0));
+      form.dataset.loaded = String(Date.now());
+      $$('.chip', form).forEach((c, i) => {
+        c.classList.toggle('is-selected', i === 0);
+        c.setAttribute('aria-pressed', String(i === 0));
+      });
       $('input[name="purpose"]', form).value = 'Tourism / Holiday';
+      submitting = false;
 
+      if (remoteFailed) showToast('Saved on this device — please contact us on WhatsApp so we receive your enquiry.');
       if (form === modalForm) {
         showSuccess(lead);
       } else {

@@ -19,6 +19,10 @@ A self-contained, fast, lead-focused website for **Visalade Limited** (`visalade
 | `assets/flags/*.svg` | 33 local vector country flags |
 | `assets/fonts/` | Local Space Grotesk variable font |
 | `assets/icons.svg` | Local SVG icon sprite |
+| `assets/logo.png`, `favicon.ico`, `favicon.png`, `apple-touch-icon.png`, `og-image.png` | Your logo, square favicon set and social share image |
+| `robots.txt`, `sitemap.xml` | Search-engine crawling & 36 indexed URLs |
+| `.htaccess`, `_headers` | Server security headers (Apache/cPanel and Netlify/Cloudflare Pages) |
+| `404.html` | Branded error page (`noindex`) |
 | `tools/` | Generators & checks |
 
 ## How leads are captured
@@ -67,14 +71,28 @@ Any service accepting JSON POST works — **Formspree**, **Web3Forms**, **Make.c
 
 ## Deploying
 
-Upload the root folder's contents to your web host's public root (FTP / cPanel / Netlify / Cloudflare Pages). All paths are relative. Add a `sitemap.xml` listing `index.html` and the 32 destination pages for Google indexing.
+Upload the root folder's contents to your web host's public root (FTP / cPanel / Netlify / Cloudflare Pages). All paths are relative. `robots.txt` and `sitemap.xml` are already generated; submit `https://www.visalade.co.uk/sitemap.xml` in Google Search Console.
 
-## Regenerating pages (optional)
+### Security hardening already applied
+
+- Content Security Policy (`<meta>` plus `.htaccess` / `_headers`), HSTS, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `frame-ancestors 'none'`.
+- Every external link uses `rel="noopener noreferrer"`; zero external scripts, stylesheets or fonts.
+- Anti-spam form protection: honeypot field, minimum fill time, email/phone/name validation, length caps and duplicate-submit lock.
+- `leads.html` is `noindex` and disallowed in `robots.txt`; for live use, uncomment the password-protection block in `.htaccess` and set `LEAD_ENDPOINT` in `script.js`.
+
+### SEO already applied
+
+- Unique `<title>` and `<meta description>` (≤65 / ≤160 chars), canonical URLs, Open Graph + Twitter cards, breadcrumb navigation and valid `LegalService` / `Service` / `FAQPage` / `BreadcrumbList` JSON-LD structured data.
+- Unique route notes per destination plus internal links, `robots.txt`, `sitemap.xml` and a branded `404.html`.
+
+## Regenerating & auditing (optional)
 
 ```bash
-node tools/generate-flags.js       # regenerate 33 SVG flags
-node tools/generate-pages.js       # regenerate 32 landing pages, 3 legal pages & leads.html
+node tools/generate-flags.js       # regenerate 33 SVG flags (if needed)
+node tools/generate-pages.js       # regenerate 32 landing pages, 3 legal pages, leads.html, robots.txt & sitemap.xml
 node tools/check-links.js          # verify all internal links & assets
+node tools/audit-icons.js          # verify icon sprite references
+node tools/audit.js                # SEO, security & form hygiene audit
 ```
 
 ## Support

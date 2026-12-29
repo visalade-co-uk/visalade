@@ -19,6 +19,7 @@
   --ease:cubic-bezier(.2,.8,.2,1);
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth;scroll-padding-top:110px}
 body{font-family:'Space Grotesk',system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--paper);line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 img{max-width:100%;display:block}
@@ -34,9 +35,9 @@ h1,h2,h3,h4{font-weight:700;line-height:1.02;letter-spacing:-.045em}
 .container{width:min(1320px,92%);margin-inline:auto}
 .mono{font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em;font-size:.72rem;font-weight:700}
 
-/* Reveal */
-.reveal{opacity:0;transform:translateY(22px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
-.reveal.is-visible{opacity:1;transform:none}
+/* Reveal — only hide when JS is active, so content is never invisible without JS */
+.js .reveal{opacity:0;transform:translateY(22px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.js .reveal.is-visible,.reveal.is-visible{opacity:1;transform:none}
 .delay-1{transition-delay:.06s}.delay-2{transition-delay:.12s}.delay-3{transition-delay:.18s}.delay-4{transition-delay:.24s}
 
 /* Buttons — hard-edged, offset shadow, press-in */
@@ -163,6 +164,7 @@ h1,h2,h3,h4{font-weight:700;line-height:1.02;letter-spacing:-.045em}
 .consent a{text-decoration:underline;font-weight:700;color:var(--ink)}
 .form-foot{display:flex;align-items:center;gap:.35rem;font-family:var(--mono);font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
 .form-foot .ico{color:var(--red)}
+.hp-field{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden;pointer-events:none}
 
 /* Marquee ticker */
 .marquee{background:var(--ink);color:var(--paper);overflow:hidden;border-top:2px solid var(--ink);padding:.75rem 0}
@@ -412,6 +414,9 @@ h1,h2,h3,h4{font-weight:700;line-height:1.02;letter-spacing:-.045em}
 .toast.is-visible{transform:none;opacity:1}
 
 /* Legal & Landing pages */
+.breadcrumbs{font-family:var(--mono);font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:1rem 0 0}
+.breadcrumbs a:hover{color:var(--red)}
+.breadcrumbs .sep{margin:0 .55rem;color:var(--red)}
 .page-hero{background:var(--ink);color:var(--paper);padding:3.8rem 0;border-bottom:6px solid var(--red)}
 .page-hero .kicker{margin-bottom:.7rem}
 .page-hero h1{font-size:clamp(2.4rem,5vw,4.2rem);max-width:20ch;margin-bottom:1rem}
@@ -498,6 +503,7 @@ h1,h2,h3,h4{font-weight:700;line-height:1.02;letter-spacing:-.045em}
   .wa-float span{display:none}
   .wa-float{padding:.85rem}
   .btn-lg{padding:.9rem 1.2rem;font-size:.9rem}
+  .nav-actions>.btn-red{display:none}
   .modal-panel{padding:1.3rem;box-shadow:7px 7px 0 var(--red)}
 }
 @media(prefers-reduced-motion:reduce){

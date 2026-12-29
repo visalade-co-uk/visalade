@@ -5,9 +5,16 @@
 <title>Lead Inbox | Visalade</title>
 <meta name="description" content="Private admin lead inbox.">
 <meta name="theme-color" content="#E6402B">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23E6402B'/%3E%3Cpath d='M14 14h10l8 24 8-24h10L37 52H27z' fill='%23fff'/%3E%3C/svg%3E">
+<meta name="robots" content="noindex,nofollow">
+<link rel="canonical" href="https://www.visalade.co.uk/leads.html">
+
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' https:; form-action 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="128x128" href="assets/favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<script>document.documentElement.classList.add('js')</script>
 <link rel="stylesheet" href="assets/fonts/fonts.css">
-<link rel="stylesheet" href="style.css"><meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="style.css">
 <style>
 .inbox-bar{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.5rem}
 .inbox-search{padding:.65rem .85rem;border:2px solid var(--ink);background:var(--white);min-width:260px;font-size:.88rem;outline:none}
@@ -19,6 +26,7 @@
 .setup-note code{background:var(--ink);color:var(--red);padding:.12rem .4rem;font-family:var(--mono);font-size:.82rem}
 .setup-note strong{color:var(--ink)}
 </style>
+
 </head>
 <body id="top">
 <nav class="navbar"><div class="container nav-inner">
@@ -31,7 +39,7 @@
   <div class="inbox-bar">
     <div><span class="kicker kicker-dark">Captured Enquiries</span><h2 style="color:var(--ink);font-size:2rem;margin-top:.3rem"><span id="leadCount">0</span> leads</h2></div>
     <div class="inbox-actions">
-      <input class="inbox-search" id="leadSearch" type="search" placeholder="Filter by name, destination, email…">
+      <input class="inbox-search" id="leadSearch" type="search" placeholder="Filter by name, destination, email…" aria-label="Filter leads">
       <button type="button" class="btn btn-ink btn-sm" id="exportCsv"><svg class="ico " aria-hidden="true"><use href="assets/icons.svg#file-circle-check"/></svg> Export CSV</button>
       <button type="button" class="btn btn-white btn-sm" id="clearLeads"><svg class="ico " aria-hidden="true"><use href="assets/icons.svg#xmark"/></svg> Clear</button>
     </div>
@@ -54,26 +62,32 @@
   const search = document.getElementById('leadSearch');
   let all = [];
   const esc = s => String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const safeHref = (s, prefix) => prefix + encodeURIComponent(String(s||'').replace(/[\r\n]/g,''));
   function render(){
     const q = (search.value||'').toLowerCase();
     const list = all.filter(l => Object.values(l).join(' ').toLowerCase().includes(q));
     count.textContent = all.length;
-    rows.innerHTML = list.map(l => '<tr>' +
-      '<td><span class="badge">'+esc(l.ref)+'</span></td>' +
-      '<td>'+new Date(l.timestamp).toLocaleString('en-GB')+'</td>' +
-      '<td><strong>'+esc(l.name)+'</strong></td>' +
-      '<td><a href="mailto:'+esc(l.email)+'">'+esc(l.email)+'</a></td>' +
-      '<td><a href="tel:'+esc(l.phone)+'">'+esc(l.phone)+'</a></td>' +
-      '<td>'+esc(l.destination)+'</td><td>'+esc(l.purpose)+'</td>' +
-      '<td>'+esc(l.package||'—')+'</td><td>'+esc(l.source)+'</td></tr>').join('');
+    rows.innerHTML = list.map(l => {
+      const d = new Date(l.timestamp);
+      const date = isNaN(d.getTime()) ? '—' : d.toLocaleString('en-GB');
+      return '<tr>' +
+        '<td><span class="badge">'+esc(l.ref)+'</span></td>' +
+        '<td>'+esc(date)+'</td>' +
+        '<td><strong>'+esc(l.name)+'</strong></td>' +
+        '<td><a href="'+safeHref(l.email,'mailto:')+'">'+esc(l.email)+'</a></td>' +
+        '<td><a href="'+safeHref(l.phone,'tel:')+'">'+esc(l.phone)+'</a></td>' +
+        '<td>'+esc(l.destination)+'</td><td>'+esc(l.purpose)+'</td>' +
+        '<td>'+esc(l.package||'—')+'</td><td>'+esc(l.source)+'</td></tr>';
+    }).join('');
     empty.hidden = list.length > 0;
     document.getElementById('leadTableWrap').style.display = all.length ? '' : 'none';
   }
-  function load(){ try { all = JSON.parse(localStorage.getItem('visalade_leads')||'[]'); } catch(e){ all=[]; } render(); }
+  function load(){ try { const v = JSON.parse(localStorage.getItem('visalade_leads')||'[]'); all = Array.isArray(v) ? v : []; } catch(e){ all=[]; } render(); }
   search.addEventListener('input', render);
   document.getElementById('exportCsv').addEventListener('click', () => {
     const cols = ['ref','timestamp','name','email','phone','destination','purpose','package','source','consent'];
-    const csv = [cols.join(','), ...all.map(l => cols.map(c => '"'+String(l[c]||'').replace(/"/g,'""')+'"').join(','))].join('\r\n');
+    const cell = v => '"'+String(v||'').replace(/^([=+\-@])/,"'$1").replace(/"/g,'""')+'"';
+    const csv = [cols.join(','), ...all.map(l => cols.map(c => cell(l[c])).join(','))].join('\r\n');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
     a.download = 'visalade-leads-'+new Date().toISOString().slice(0,10)+'.csv';
