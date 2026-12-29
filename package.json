@@ -2,13 +2,8 @@
   "name": "visalade-site",
   "version": "1.0.0",
   "private": true,
-  "description": "Visalade - UK Schengen visa support static site.",
+  "description": "Visalade - UK Schengen, USA, Canada & Australia visa support static site.",
   "scripts": {
-    "build": "echo 'Static site ready'",
-    "generate": "node build/build.js",
-    "dev": "node build/serve.js",
-    "start": "node build/serve.js",
-    "check": "node build/check.js",
-    "check:images": "node build/check-images.js"
+    "build": "echo 'Static site ready'"
   }
 }

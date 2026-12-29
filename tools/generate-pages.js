@@ -1,8 +1,9 @@
-// Generates all supporting pages (32 destination landing pages, 3 legal pages,
-// the private lead inbox, robots.txt and sitemap.xml) for "The Visa Desk".
-// Run with: node tools/generate-pages.js
+// Generates all supporting pages (31 destination landing pages, the 6-page Spain
+// flagship cluster, 3 legal pages, the private lead inbox, robots.txt and sitemap.xml)
+// for "The Visa Desk". Run with: node tools/generate-pages.js
 const fs = require('fs');
 const path = require('path');
+const { spainCluster, HUB } = require('./spain-pages');
 const root = path.join(__dirname, '..');
 const SITE = 'https://www.visalade.co.uk';
 
@@ -67,13 +68,12 @@ const main = [
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ico = (name, cls = '') => `<svg class="ico ${cls}" aria-hidden="true"><use href="assets/icons.svg#${name}"/></svg>`;
-const brandMark = `<svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" fill="#E6402B" stroke="#121212" stroke-width="3"/><path d="M11 12h8l5 17 5-17h8L30 37H18z" fill="#FFFFFF"/></svg>`;
+const brandMark = `<svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#E6402B"/><path d="M14 14h10l8 24 8-24h10L37 52H27z" fill="#FFFFFF"/></svg>`;
 const CSP = "default-src 'self'; img-src 'self' data:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' https:; form-action 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'";
-const FAVICONS = `<link rel="icon" href="assets/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="128x128" href="assets/favicon.png">
-<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">`;
+const FAVICONS = `<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23E6402B'/%3E%3Cpath d='M14 14h10l8 24 8-24h10L37 52H27z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">`;
 
-function head({ title, desc, file = '', jsonLd = '', noindex = false, extra = '' }) {
+function head({ title, desc, file = '', jsonLd = '', noindex = false, extra = '', ogImage = 'assets/og-image.png' }) {
   const canonical = file === 'index.html' || !file ? SITE + '/' : SITE + '/' + file;
   return `<!DOCTYPE html>
 <html lang="en-GB">
@@ -90,11 +90,11 @@ ${noindex ? '' : `<meta property="og:type" content="website">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${canonical}">
-<meta property="og:image" content="${SITE}/assets/og-image.png">
+<meta property="og:image" content="${SITE}/${ogImage}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(desc)}">
-<meta name="twitter:image" content="${SITE}/assets/og-image.png">`}
+<meta name="twitter:image" content="${SITE}/${ogImage}">`}
 <meta http-equiv="Content-Security-Policy" content="${CSP}">
 ${FAVICONS}
 <script>document.documentElement.classList.add('js')</script>
@@ -113,6 +113,7 @@ function header() {
 <nav class="navbar" id="navbar"><div class="container nav-inner">
 <a href="index.html" class="brand">${brandMark}<span>VISALADE<span class="brand-dot">.</span></span></a>
 <ul class="nav-links" id="navLinks">
+<li><a class="nav-spain" href="${HUB}"><img src="assets/flags/es.svg" alt="" width="18" height="12"> Spain Visa</a></li>
 <li><a href="index.html#destinations">Destinations</a></li>
 <li><a href="index.html#packages">Pricing</a></li>
 <li><a href="index.html#process">How It Works</a></li>
@@ -124,15 +125,15 @@ function header() {
 </div></div></nav>`;
 }
 
-function breadcrumbs(label) {
-  return `<nav class="breadcrumbs container" aria-label="Breadcrumb"><a href="index.html">Home</a><span class="sep">/</span>${esc(label)}</nav>`;
+function breadcrumbs(label, extraTrail = '') {
+  return `<nav class="breadcrumbs container" aria-label="Breadcrumb"><a href="index.html">Home</a><span class="sep">/</span>${extraTrail}<span>${esc(label)}</span></nav>`;
 }
 
 function footer() {
   return `<footer class="footer"><div class="container"><div class="footer-grid">
 <div class="footer-brand"><a href="index.html" class="brand">${brandMark}<span>VISALADE<span class="brand-dot">.</span></span></a>
 <p>Visalade Limited is a private travel and visa assistance consultancy registered in England &amp; Wales. <strong>Not affiliated with any government, embassy or consulate.</strong></p></div>
-<div><h4>Popular Destinations</h4><ul><li><a href="france-schengen-visa.html">France Schengen Visa</a></li><li><a href="spain-schengen-visa.html">Spain Schengen Visa</a></li><li><a href="italy-schengen-visa.html">Italy Schengen Visa</a></li><li><a href="usa-visa.html">USA Visa</a></li><li><a href="canada-visa.html">Canada Visa</a></li><li><a href="australia-visa.html">Australia Visa</a></li></ul></div>
+<div><h4>Popular Destinations</h4><ul><li><a href="spain-schengen-visa.html"><strong>Spain Schengen Visa</strong></a></li><li><a href="spain-visa-requirements.html">Spain Visa Requirements</a></li><li><a href="spain-visa-appointment.html">Spain BLS Appointment</a></li><li><a href="france-schengen-visa.html">France Schengen Visa</a></li><li><a href="italy-schengen-visa.html">Italy Schengen Visa</a></li><li><a href="usa-visa.html">USA Visa</a></li></ul></div>
 <div><h4>Company &amp; Legal</h4><ul><li><a href="index.html#packages">Packages &amp; Fixed Pricing</a></li><li><a href="index.html#requirements">Document Checklist</a></li><li><a href="terms-and-conditions.html">Terms &amp; Conditions</a></li><li><a href="refund-policy.html">Refund &amp; Cancellation Policy</a></li><li><a href="privacy-policy.html">Privacy Policy (UK GDPR)</a></li></ul></div>
 <div><h4>Contact</h4><ul><li><a href="tel:+447853641567">${ico('phone')} +44 7853 641567</a></li><li><a href="mailto:info@visalade.co.uk">${ico('envelope')} info@visalade.co.uk</a></li><li>Mon–Sat 9:00–18:00 UK Time</li></ul></div></div>
 <div class="footer-bottom"><span>© 2026 Visalade Limited (visalade.co.uk). All rights reserved.</span><div class="footer-links"><a href="terms-and-conditions.html">Terms</a><a href="refund-policy.html">Refund Policy</a><a href="privacy-policy.html">Privacy</a></div></div></div></footer>
@@ -252,6 +253,127 @@ ${breadcrumbs(h1)}
 ${footer()}`;
 }
 
+/* ---------- Spain flagship cluster ---------- */
+function spainJsonLd(p) {
+  const trail = [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: SITE + '/' },
+    ...(p.hub ? [] : [{ '@type': 'ListItem', position: 2, name: 'Spain Schengen Visa', item: SITE + '/' + HUB }]),
+    { '@type': 'ListItem', position: p.hub ? 2 : 3, name: p.h1, item: SITE + '/' + p.file }
+  ];
+  const data = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Service',
+        name: p.h1,
+        description: p.desc,
+        serviceType: 'Spain Schengen Visa Preparation',
+        provider: {
+          '@type': 'LegalService',
+          name: 'Visalade Limited',
+          url: SITE + '/',
+          telephone: '+44 7853 641567',
+          email: 'info@visalade.co.uk',
+          address: { '@type': 'PostalAddress', streetAddress: '71–75 Shelton Street, Covent Garden', addressLocality: 'London', postalCode: 'WC2H 9JQ', addressCountry: 'GB' },
+          areaServed: { '@type': 'Country', name: 'United Kingdom' }
+        },
+        offers: { '@type': 'Offer', priceCurrency: 'GBP', price: '99', description: 'Consultancy and preparation services from £99. Official Spanish consular fees and BLS International charges are paid separately at official cost.' },
+        url: SITE + '/' + p.file
+      },
+      { '@type': 'BreadcrumbList', itemListElement: trail },
+      {
+        '@type': 'FAQPage',
+        mainEntity: p.faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } }))
+      }
+    ]
+  };
+  return JSON.stringify(data).replace(/</g, '\\u003c');
+}
+
+function spainSection(sec) {
+  const paras = (sec.paras || []).map(t => `<p>${t}</p>`).join('\n    ');
+  const bullets = sec.bullets
+    ? `<ul class="check-list">${sec.bullets.map(b => `<li>${b}</li>`).join('')}</ul>`
+    : '';
+  const table = sec.table
+    ? `<div class="table-wrap"><table><thead><tr>${sec.table.headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${sec.table.rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+    : '';
+  return `<section class="spain-block"><h2>${esc(sec.h2)}</h2>\n    ${paras}\n    ${bullets}\n    ${table}</section>`;
+}
+
+function spainPage(p) {
+  const clusterNav = `<nav class="cluster-nav" aria-label="Spain visa guides">${spainCluster.map(c =>
+    `<a href="${c.file}"${c.file === p.file ? ' class="is-active" aria-current="page"' : ''}>${esc(c.nav)}</a>`).join('')}</nav>`;
+  const metrics = p.metrics
+    ? `<div class="spain-metrics">${p.metrics.map(([label, value]) => `<div><span>${esc(label)}</span><strong>${esc(value)}</strong></div>`).join('')}</div>`
+    : '';
+  const related = spainCluster.filter(c => c.file !== p.file)
+    .map(c => `<li><a href="${c.file}"><strong>${esc(c.nav)}</strong> →</a></li>`).join('');
+  const faqHtml = p.faqs.map(([q, a]) =>
+    `<details><summary>${esc(q)}<svg class="ico ico-plus" aria-hidden="true"><use href="assets/icons.svg#plus"/></svg></summary><p>${esc(a)}</p></details>`).join('\n        ');
+  const source = p.hub ? 'Spain Flagship Page' : `Spain Guide: ${p.nav}`;
+
+  return `${head({ title: p.title, desc: p.desc, file: p.file, jsonLd: spainJsonLd(p), ogImage: 'assets/og-spain.png' })}
+${header()}
+${breadcrumbs(p.hub ? 'Spain Schengen Visa' : p.nav, p.hub ? '' : '<a href="' + HUB + '">Spain Schengen Visa</a><span class="sep">/</span>')}
+<div class="page-hero spain-hero"><div class="container spain-hero-inner">
+  <img class="spain-hero-flag" src="assets/flags/es.svg" alt="Spain flag" width="108" height="72">
+  <div><span class="kicker">${esc(p.kicker)}</span><h1>${esc(p.h1)}</h1><p>${esc(p.intro)}</p></div>
+</div>${metrics ? `<div class="container">${metrics}</div>` : ''}</div>
+${clusterNav}
+<div class="container landing-layout">
+  <div class="landing-copy spain-copy reveal">
+    <div class="spain-topline"><img class="landing-flag" src="assets/flags/es.svg" alt="Spain flag" width="96" height="64"><span class="pill pill-red">${p.hub ? 'Most Requested Route' : 'Spain Visa Guide'}</span></div>
+    ${p.sections.map(spainSection).join('\n    ')}
+    <h2>Explore the rest of our Spain guides</h2>
+    <ul class="spain-related">${related}</ul>
+    <p style="font-size:.78rem">Visalade Limited is a private consultancy registered in England &amp; Wales and is not affiliated with the Spanish government, embassy, consulates, BLS International or any visa application centre. Visa decisions rest solely with the issuing authority. Official fees are charged separately at official cost.</p>
+  </div>
+  <div class="landing-form-card reveal delay-1">
+    <span class="pill pill-green"><span class="pulse"></span> 20-Second Form</span>
+    <h2 style="font-size:1.8rem;margin:.9rem 0 .4rem">Start Your Spain Application</h2>
+    <p style="font-size:.85rem;opacity:.92;margin-bottom:1.3rem">A named Visalade specialist will confirm your Spanish consulate route, current BLS slots and exact document checklist — free of charge.</p>
+    <form class="lead-form" id="landingLeadForm" novalidate method="post" action="">
+      <input type="hidden" name="source" value="${esc(source)}">
+      <input type="hidden" name="destination" value="Spain">
+      <div class="hp-field" aria-hidden="true"><label for="lpWebsite">Leave this field empty</label><input id="lpWebsite" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+      <div class="field"><label>Destination</label><input type="text" value="Spain" readonly style="background:var(--white);font-weight:700"></div>
+      <div class="field"><label>Visa purpose <span>*</span></label>
+        <div class="chip-group" data-chip-group>
+          <button type="button" class="chip is-selected" aria-pressed="true" data-value="Tourism / Holiday">Tourism</button>
+          <button type="button" class="chip" aria-pressed="false" data-value="Business / Conference">Business</button>
+          <button type="button" class="chip" aria-pressed="false" data-value="Visiting Family or Friends">Family</button>
+          <button type="button" class="chip" aria-pressed="false" data-value="Study">Study</button>
+          <button type="button" class="chip" aria-pressed="false" data-value="Work">Work</button>
+        </div>
+        <input type="hidden" name="purpose" value="Tourism / Holiday">
+      </div>
+      <div class="field"><label for="lpName">Full name (as on passport) <span>*</span></label><input id="lpName" name="name" type="text" autocomplete="name" maxlength="100" placeholder="Your full name" required></div>
+      <div class="field"><label for="lpPhone">WhatsApp / Mobile <span>*</span></label><input id="lpPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="+44 7…" required></div>
+      <div class="field"><label for="lpEmail">Email address <span>*</span></label><input id="lpEmail" name="email" type="email" autocomplete="email" maxlength="150" placeholder="you@example.com" required></div>
+      <label class="consent"><input type="checkbox" name="consent" required><span>I agree to Visalade Limited contacting me about my visa enquiry under the <a href="privacy-policy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a> and <a href="terms-and-conditions.html" target="_blank" rel="noopener noreferrer">Terms</a>. I understand Visalade is a private consultancy and not affiliated with any embassy or government body.</span></label>
+      <button type="submit" class="btn btn-ink btn-block btn-lg">Submit Enquiry — Free Route Check ${ico('arrow-right', 'ico-arrow')}</button>
+      <p class="form-foot">${ico('lock')} No payment taken today · Replies Mon–Sat 9:00–18:00 UK</p>
+      <a class="wa-inline" style="justify-content:center" href="https://wa.me/447853641567?text=${encodeURIComponent('Hello Visalade, I would like to check Spain Schengen visa availability.')}" target="_blank" rel="noopener noreferrer">${ico('whatsapp')} Or message a Spain specialist on WhatsApp</a>
+    </form>
+  </div>
+</div>
+<div class="container spain-faq-wrap">
+  <div class="faq-layout">
+    <div class="faq-intro reveal">
+      <span class="kicker">Spain Visa FAQ</span>
+      <h2>Answers before<br><em>you apply.</em></h2>
+      <p>Everything UK applicants ask us about Spain Schengen visas. Still unsure? Send the 20-second form and we will confirm your exact route free of charge.</p>
+      <a class="btn btn-red" href="#landingLeadForm">Free Spain Route Check ${ico('arrow-right', 'ico-arrow')}</a>
+    </div>
+    <div class="accordion reveal delay-1">
+        ${faqHtml}
+    </div>
+  </div>
+</div>
+${footer()}`;
+}
+
 const legalMeta = {
   'terms-and-conditions.html': ['Terms & Conditions | Visalade Limited', 'Terms and Conditions of Visalade Limited, private UK travel and visa assistance consultancy.', 'Legal'],
   'privacy-policy.html': ['Privacy Policy | Visalade Limited', 'UK GDPR Privacy Policy of Visalade Limited, private UK visa assistance consultancy.', 'UK GDPR'],
@@ -350,7 +472,7 @@ function leadsPage() {
 
 const allPages = [
   ...main.map(p => ({ ...p, file: `${p.slug}.html` })),
-  ...schengen.map(([name, code, centre, label, region, note]) => ({
+  ...schengen.filter(([name]) => name !== 'Spain').map(([name, code, centre, label, region, note]) => ({
     name, flag: code, centre, region, note, file: `${name.toLowerCase().replace(/\s+/g, '-')}-schengen-visa.html`
   }))
 ];
@@ -383,13 +505,20 @@ const indexJsonLd = JSON.stringify({
 }).replace(/</g, '\\u003c');
 
 allPages.forEach(p => fs.writeFileSync(path.join(root, p.file), landingPage(p, p.file), 'utf8'));
+spainCluster.forEach(p => fs.writeFileSync(path.join(root, p.file), spainPage(p), 'utf8'));
 Object.keys(legalMeta).forEach(f => fs.writeFileSync(path.join(root, f), legalPage(f), 'utf8'));
 fs.writeFileSync(path.join(root, 'leads.html'), leadsPage(), 'utf8');
 
 const today = new Date().toISOString().slice(0, 10);
-const publicFiles = ['index.html', ...allPages.map(p => p.file), ...Object.keys(legalMeta)];
+const sitemapEntries = [
+  { file: 'index.html', priority: '1.0', changefreq: 'weekly' },
+  { file: HUB, priority: '1.0', changefreq: 'weekly' },
+  ...spainCluster.filter(p => p.file !== HUB).map(p => ({ file: p.file, priority: '0.9', changefreq: 'monthly' })),
+  ...allPages.map(p => ({ file: p.file, priority: '0.8', changefreq: 'monthly' })),
+  ...Object.keys(legalMeta).map(f => ({ file: f, priority: '0.5', changefreq: 'yearly' }))
+];
 fs.writeFileSync(path.join(root, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /leads.html\nDisallow: /tools/\n\nSitemap: ${SITE}/sitemap.xml\n`, 'utf8');
-const urls = ['index.html', ...allPages.map(p => p.file), ...Object.keys(legalMeta)].map((f, i) =>
-  `  <url>\n    <loc>${SITE}/${f === 'index.html' ? '' : f}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${i === 0 ? 'weekly' : 'monthly'}</changefreq>\n    <priority>${i === 0 ? '1.0' : f.startsWith('index') ? '0.9' : '0.8'}</priority>\n  </url>`).join('\n');
+const urls = sitemapEntries.map(e =>
+  `  <url>\n    <loc>${SITE}/${e.file === 'index.html' ? '' : e.file}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${e.changefreq}</changefreq>\n    <priority>${e.priority}</priority>\n  </url>`).join('\n');
 fs.writeFileSync(path.join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`, 'utf8');
-console.log(`Generated ${allPages.length} landing pages, 3 legal pages, leads.html, robots.txt and sitemap.xml (${publicFiles.length} indexed URLs).`);
+console.log(`Generated ${allPages.length} landing pages, ${spainCluster.length} Spain flagship pages, 3 legal pages, leads.html, robots.txt and sitemap.xml (${sitemapEntries.length} indexed URLs).`);

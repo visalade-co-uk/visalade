@@ -1,49 +1,518 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": null,
-  "outputDirectory": ".",
-  "cleanUrls": true,
+  "cleanUrls": false,
   "trailingSlash": false,
   "headers": [
     {
-      "source": "/assets/(.*)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=3600, must-revalidate"
-        }
-      ]
-    },
-    {
       "source": "/(.*)",
       "headers": [
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=31536000; includeSubDomains"
+        },
         {
           "key": "X-Content-Type-Options",
           "value": "nosniff"
         },
         {
           "key": "X-Frame-Options",
-          "value": "SAMEORIGIN"
+          "value": "DENY"
         },
         {
           "key": "Referrer-Policy",
           "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; img-src 'self' data:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' https:; form-action 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
         }
       ]
     }
   ],
   "rewrites": [
     {
-      "source": "/assets/logo.png",
-      "destination": "/logo.png"
+      "source": "/:slug([a-zA-Z0-9-]+)",
+      "destination": "/:slug.html"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/france",
+      "destination": "/france-schengen-visa.html",
+      "permanent": true
     },
     {
-      "source": "/assets/logo-mark.png",
-      "destination": "/logo.png"
+      "source": "/france.html",
+      "destination": "/france-schengen-visa.html",
+      "permanent": true
     },
     {
-      "source": "/assets/favicon.svg",
-      "destination": "/favicon.svg"
+      "source": "/spain",
+      "destination": "/spain-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/spain.html",
+      "destination": "/spain-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/germany",
+      "destination": "/germany-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/germany.html",
+      "destination": "/germany-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/italy",
+      "destination": "/italy-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/italy.html",
+      "destination": "/italy-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/portugal",
+      "destination": "/portugal-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/portugal.html",
+      "destination": "/portugal-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/netherlands",
+      "destination": "/netherlands-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/netherlands.html",
+      "destination": "/netherlands-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/switzerland",
+      "destination": "/switzerland-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/switzerland.html",
+      "destination": "/switzerland-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/austria",
+      "destination": "/austria-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/austria.html",
+      "destination": "/austria-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/belgium",
+      "destination": "/belgium-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/belgium.html",
+      "destination": "/belgium-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/bulgaria",
+      "destination": "/bulgaria-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/bulgaria.html",
+      "destination": "/bulgaria-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/croatia",
+      "destination": "/croatia-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/croatia.html",
+      "destination": "/croatia-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/czech-republic",
+      "destination": "/czechia-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/czech-republic.html",
+      "destination": "/czechia-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/denmark",
+      "destination": "/denmark-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/denmark.html",
+      "destination": "/denmark-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/estonia",
+      "destination": "/estonia-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/estonia.html",
+      "destination": "/estonia-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/finland",
+      "destination": "/finland-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/finland.html",
+      "destination": "/finland-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/greece",
+      "destination": "/greece-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/greece.html",
+      "destination": "/greece-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/hungary",
+      "destination": "/hungary-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/hungary.html",
+      "destination": "/hungary-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/iceland",
+      "destination": "/iceland-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/iceland.html",
+      "destination": "/iceland-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/latvia",
+      "destination": "/latvia-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/latvia.html",
+      "destination": "/latvia-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/liechtenstein",
+      "destination": "/liechtenstein-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/liechtenstein.html",
+      "destination": "/liechtenstein-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/lithuania",
+      "destination": "/lithuania-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/lithuania.html",
+      "destination": "/lithuania-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/luxembourg",
+      "destination": "/luxembourg-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/luxembourg.html",
+      "destination": "/luxembourg-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/malta",
+      "destination": "/malta-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/malta.html",
+      "destination": "/malta-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/norway",
+      "destination": "/norway-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/norway.html",
+      "destination": "/norway-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/poland",
+      "destination": "/poland-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/poland.html",
+      "destination": "/poland-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/romania",
+      "destination": "/romania-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/romania.html",
+      "destination": "/romania-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/slovakia",
+      "destination": "/slovakia-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/slovakia.html",
+      "destination": "/slovakia-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/slovenia",
+      "destination": "/slovenia-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/slovenia.html",
+      "destination": "/slovenia-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/sweden",
+      "destination": "/sweden-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/sweden.html",
+      "destination": "/sweden-schengen-visa.html",
+      "permanent": true
+    },
+    {
+      "source": "/schengen",
+      "destination": "/#destinations",
+      "permanent": true
+    },
+    {
+      "source": "/schengen.html",
+      "destination": "/#destinations",
+      "permanent": true
+    },
+    {
+      "source": "/visas",
+      "destination": "/#destinations",
+      "permanent": true
+    },
+    {
+      "source": "/visas.html",
+      "destination": "/#destinations",
+      "permanent": true
+    },
+    {
+      "source": "/country",
+      "destination": "/#destinations",
+      "permanent": true
+    },
+    {
+      "source": "/country.html",
+      "destination": "/#destinations",
+      "permanent": true
+    },
+    {
+      "source": "/pricing",
+      "destination": "/#packages",
+      "permanent": true
+    },
+    {
+      "source": "/pricing.html",
+      "destination": "/#packages",
+      "permanent": true
+    },
+    {
+      "source": "/requirements",
+      "destination": "/#requirements",
+      "permanent": true
+    },
+    {
+      "source": "/requirements.html",
+      "destination": "/#requirements",
+      "permanent": true
+    },
+    {
+      "source": "/how-it-works",
+      "destination": "/#process",
+      "permanent": true
+    },
+    {
+      "source": "/how-it-works.html",
+      "destination": "/#process",
+      "permanent": true
+    },
+    {
+      "source": "/faq",
+      "destination": "/#faq",
+      "permanent": true
+    },
+    {
+      "source": "/faq.html",
+      "destination": "/#faq",
+      "permanent": true
+    },
+    {
+      "source": "/apply",
+      "destination": "/#apply",
+      "permanent": true
+    },
+    {
+      "source": "/apply.html",
+      "destination": "/#apply",
+      "permanent": true
+    },
+    {
+      "source": "/contact",
+      "destination": "/#apply",
+      "permanent": true
+    },
+    {
+      "source": "/contact.html",
+      "destination": "/#apply",
+      "permanent": true
+    },
+    {
+      "source": "/about",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/about.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/reviews",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/reviews.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/thank-you",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/thank-you.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/blog",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/blog.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cookie-policy",
+      "destination": "/privacy-policy.html",
+      "permanent": true
+    },
+    {
+      "source": "/cookie-policy.html",
+      "destination": "/privacy-policy.html",
+      "permanent": true
+    },
+    {
+      "source": "/schengen-visa-documents-checklist",
+      "destination": "/#requirements",
+      "permanent": true
+    },
+    {
+      "source": "/schengen-visa-documents-checklist.html",
+      "destination": "/#requirements",
+      "permanent": true
+    },
+    {
+      "source": "/schengen-visa-refusal-next-steps",
+      "destination": "/#faq",
+      "permanent": true
+    },
+    {
+      "source": "/schengen-visa-refusal-next-steps.html",
+      "destination": "/#faq",
+      "permanent": true
+    },
+    {
+      "source": "/which-schengen-country-to-apply-to",
+      "destination": "/#faq",
+      "permanent": true
+    },
+    {
+      "source": "/which-schengen-country-to-apply-to.html",
+      "destination": "/#faq",
+      "permanent": true
     }
   ]
 }

@@ -32,7 +32,8 @@ h1,h2,h3,h4{font-weight:700;line-height:1.02;letter-spacing:-.045em}
 .ico{width:1em;height:1em;display:inline-block;vertical-align:-.12em;flex:none}
 .ico.spin{animation:spin .9s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.container{width:min(1320px,92%);margin-inline:auto}
+.container{width:min(1320px,92%);margin-inline:auto;min-width:0}
+.hero-layout>*,.spotlight-layout>*,.landing-layout>*,.faq-layout>*,.final-cta-inner>*,.featured-grid>*,.service-grid>*,.steps>*,.footer-grid>*,.spain-hero-inner>*,.spain-copy>*{min-width:0}
 .mono{font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em;font-size:.72rem;font-weight:700}
 
 /* Reveal — only hide when JS is active, so content is never invisible without JS */
@@ -448,6 +449,33 @@ h1,h2,h3,h4{font-weight:700;line-height:1.02;letter-spacing:-.045em}
 .landing-form-card .form-foot{color:var(--white)}
 .landing-form-card .wa-inline{margin-top:1rem;justify-content:center;width:100%}
 
+/* Spain flagship route & guide cluster */
+.nav-spain{color:var(--red);display:inline-flex;align-items:center;gap:.4rem}
+.nav-spain img{width:18px;height:12px;object-fit:cover;border:1px solid var(--ink)}
+.spain-hero{padding-top:3rem;background:linear-gradient(135deg,#121212 0%,#1E1B1A 70%,#2E1512 100%)}
+.spain-hero-inner{display:flex;align-items:flex-start;gap:1.6rem}
+.spain-hero-flag{width:108px;height:72px;object-fit:cover;border:3px solid var(--paper);box-shadow:8px 8px 0 var(--red);flex:none}
+.spain-hero h1{max-width:24ch}
+.spain-metrics{display:grid;grid-template-columns:repeat(3,1fr);border:2px solid var(--paper);margin-top:2rem;max-width:820px}
+.spain-metrics div{padding:1rem 1.2rem;border-right:2px solid var(--paper)}
+.spain-metrics div:last-child{border-right:0}
+.spain-metrics span{display:block;font-family:var(--mono);font-size:.65rem;text-transform:uppercase;letter-spacing:.08em;color:#C9C5BC;font-weight:700;margin-bottom:.25rem}
+.spain-metrics strong{font-size:1.15rem;letter-spacing:-.03em}
+.cluster-nav{background:var(--red);border-bottom:2px solid var(--ink);padding:.75rem 0}
+.cluster-nav .container,.cluster-nav{display:flex;gap:.55rem;flex-wrap:wrap;justify-content:center}
+.cluster-nav a{display:inline-flex;align-items:center;padding:.45rem .8rem;border:2px solid var(--ink);background:var(--white);color:var(--ink);font-family:var(--mono);font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;transition:transform .18s var(--ease),background .18s}
+.cluster-nav a:hover{transform:translateY(-2px);background:var(--paper)}
+.cluster-nav a.is-active{background:var(--ink);color:var(--white)}
+.spain-topline{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:.6rem}
+.spain-copy ul.check-list li{flex:1 1 100%;padding:.5rem .75rem .5rem 1.5rem;font-size:.86rem;line-height:1.45}
+.spain-copy ul.check-list li::before{top:.78rem}
+.spain-copy ul.spain-related li{flex:1 1 45%}
+.spain-copy .table-wrap{margin:1.1rem 0;box-shadow:none}
+.spain-copy .table-wrap table{min-width:540px}
+.spain-copy .table-wrap th,.spain-copy .table-wrap td{padding:.7rem .85rem;font-size:.8rem}
+.spain-faq-wrap{padding:4rem 0 5rem}
+.spain-faq-wrap .faq-intro h2 em{font-style:normal;color:var(--red)}
+
 /* Lead inbox */
 .inbox-bar{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.5rem}
 .inbox-search{padding:.65rem .85rem;border:2px solid var(--ink);background:var(--white);min-width:260px;font-size:.88rem;outline:none}
@@ -461,6 +489,10 @@ h1,h2,h3,h4{font-weight:700;line-height:1.02;letter-spacing:-.045em}
 .setup-note strong{color:var(--ink)}
 
 /* Responsive */
+@media(min-width:901px) and (max-width:1180px){
+  .nav-links{gap:1.1rem}
+  .nav-links li:nth-child(5),.nav-links li:nth-child(6){display:none}
+}
 @media(max-width:1120px){
   .featured-grid,.service-grid{grid-template-columns:repeat(2,1fr)}
   .country-grid{grid-template-columns:repeat(4,1fr)}
@@ -479,7 +511,9 @@ h1,h2,h3,h4{font-weight:700;line-height:1.02;letter-spacing:-.045em}
   .nav-links a{display:block;padding:.85rem 6%}
   .hamburger{display:flex}
   .wa-link span{display:none}
-  .landing-form-card{position:static}
+  .landing-form-card{position:static;order:-1}
+  .spain-hero-inner{flex-direction:column;gap:1rem}
+  .spain-metrics{max-width:none}
 }
 @media(max-width:640px){
   .section{padding:3.2rem 0}
@@ -504,6 +538,25 @@ h1,h2,h3,h4{font-weight:700;line-height:1.02;letter-spacing:-.045em}
   .wa-float{padding:.85rem}
   .btn-lg{padding:.9rem 1.2rem;font-size:.9rem}
   .nav-actions>.btn-red{display:none}
+  .btn{white-space:normal;text-align:center}
+  .chip{padding:.55rem .75rem;min-height:40px}
+  .consent input{width:22px;height:22px}
+  .hero-actions,.success-actions,.cookie-actions{flex-direction:column;align-items:stretch}
+  .hero-actions .btn,.spotlight-card .btn,.faq-intro .btn,.final-actions .btn,.success-actions .btn,.cookie-actions .btn{width:100%}
+  .cookie-inner .container{width:100%}
+  body:has(.cookie-banner.is-visible) .wa-float{opacity:0;pointer-events:none}
+  .hero-copy .eyebrow{display:block;font-size:.65rem;line-height:1.5}
+  .eyebrow-line{display:none}
+  .hero h1{font-size:2.35rem}
+  .spotlight-card h2{font-size:1.85rem}
+  .spotlight-card,.spotlight-copy>p{overflow-wrap:break-word}
+  .footer{padding-bottom:4.2rem}
+  .footer-links .link-btn,.cluster-nav a{min-height:40px;display:inline-flex;align-items:center}
+  .spain-hero-flag{width:84px;height:56px}
+  .spain-metrics{grid-template-columns:1fr}
+  .spain-metrics div{border-right:0;border-bottom:2px solid var(--paper)}
+  .spain-metrics div:last-child{border-bottom:0}
+  .spain-copy ul.spain-related li{flex:1 1 100%}
   .modal-panel{padding:1.3rem;box-shadow:7px 7px 0 var(--red)}
 }
 @media(prefers-reduced-motion:reduce){
