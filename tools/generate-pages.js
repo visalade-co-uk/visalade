@@ -1,5 +1,5 @@
 // Generates all supporting pages (31 destination landing pages, the 6-page Spain
-// flagship cluster, 3 legal pages, the private lead inbox, robots.txt and sitemap.xml)
+// flagship cluster, 3 legal pages, robots.txt and sitemap.xml)
 // for "The Visa Desk". Run with: node tools/generate-pages.js
 const fs = require('fs');
 const path = require('path');
@@ -395,81 +395,6 @@ ${breadcrumbs(h1)}
 ${footer()}`;
 }
 
-function leadsPage() {
-  return `${head({ title: 'Lead Inbox | Visalade', desc: 'Private admin lead inbox.', file: 'leads.html', noindex: true, extra: '\n<style>\n.inbox-bar{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.5rem}\n.inbox-search{padding:.65rem .85rem;border:2px solid var(--ink);background:var(--white);min-width:260px;font-size:.88rem;outline:none}\n.inbox-actions{display:flex;gap:.6rem;flex-wrap:wrap}\n.inbox-table{width:100%;min-width:860px}\n.inbox-empty{text-align:center;padding:4rem 1rem;color:var(--muted);font-weight:600}\n.badge{display:inline-block;background:var(--ink);color:var(--white);padding:.22rem .5rem;font-family:var(--mono);font-size:.7rem;font-weight:700}\n.setup-note{background:var(--white);border:2px solid var(--ink);border-left:6px solid var(--red);padding:1.1rem 1.3rem;margin-bottom:2rem;font-size:.85rem;color:var(--muted);box-shadow:4px 4px 0 var(--ink)}\n.setup-note code{background:var(--ink);color:var(--red);padding:.12rem .4rem;font-family:var(--mono);font-size:.82rem}\n.setup-note strong{color:var(--ink)}\n</style>' })}
-<nav class="navbar"><div class="container nav-inner">
-<a href="index.html" class="brand">${brandMark}<span>VISALADE<span class="brand-dot">.</span></span></a>
-<ul class="nav-links"><li><a href="index.html">Website</a></li><li><a href="index.html#destinations">Destinations</a></li></ul>
-<div class="nav-actions"><a class="btn btn-red btn-sm" href="index.html#apply">Free Route Check</a></div></div></nav>
-<div class="page-hero"><div class="container"><span class="kicker">Private / Admin</span><h1>Lead Inbox</h1><p>Enquiries captured on this browser. Connect a live endpoint in <code>script.js</code> (LEAD_ENDPOINT) to deliver every lead directly to your email or CRM.</p></div></div>
-<div class="container" style="padding:3rem 0 5rem">
-  <div class="setup-note"><strong>Going live:</strong> Open <code>script.js</code>, set <code>LEAD_ENDPOINT</code> to your Formspree / Web3Forms / Make / Zapier webhook URL. Leads are posted as JSON and also saved here as a backup. See <code>README.md</code> for a 2-minute setup guide.</div>
-  <div class="inbox-bar">
-    <div><span class="kicker kicker-dark">Captured Enquiries</span><h2 style="color:var(--ink);font-size:2rem;margin-top:.3rem"><span id="leadCount">0</span> leads</h2></div>
-    <div class="inbox-actions">
-      <input class="inbox-search" id="leadSearch" type="search" placeholder="Filter by name, destination, email…" aria-label="Filter leads">
-      <button type="button" class="btn btn-ink btn-sm" id="exportCsv">${ico('file-circle-check')} Export CSV</button>
-      <button type="button" class="btn btn-white btn-sm" id="clearLeads">${ico('xmark')} Clear</button>
-    </div>
-  </div>
-  <div class="table-wrap" id="leadTableWrap">
-    <table class="inbox-table">
-      <thead><tr><th>Ref</th><th>Date</th><th>Name</th><th>Email</th><th>Phone</th><th>Destination</th><th>Purpose</th><th>Package</th><th>Source</th></tr></thead>
-      <tbody id="leadRows"></tbody>
-    </table>
-    <div class="inbox-empty" id="leadEmpty" hidden>No leads captured in this browser yet. <a href="index.html#apply" style="color:var(--red);font-weight:700;text-decoration:underline">Submit a test enquiry</a> to see it here.</div>
-  </div>
-</div>
-<footer class="footer"><div class="container"><div class="footer-bottom"><span>© 2026 Visalade Limited · Private admin page (not indexed)</span><a href="index.html">← Back to website</a></div></div></footer>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script>
-(function(){
-  const rows = document.getElementById('leadRows');
-  const empty = document.getElementById('leadEmpty');
-  const count = document.getElementById('leadCount');
-  const search = document.getElementById('leadSearch');
-  let all = [];
-  const esc = s => String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const safeHref = (s, prefix) => prefix + encodeURIComponent(String(s||'').replace(/[\\r\\n]/g,''));
-  function render(){
-    const q = (search.value||'').toLowerCase();
-    const list = all.filter(l => Object.values(l).join(' ').toLowerCase().includes(q));
-    count.textContent = all.length;
-    rows.innerHTML = list.map(l => {
-      const d = new Date(l.timestamp);
-      const date = isNaN(d.getTime()) ? '—' : d.toLocaleString('en-GB');
-      return '<tr>' +
-        '<td><span class="badge">'+esc(l.ref)+'</span></td>' +
-        '<td>'+esc(date)+'</td>' +
-        '<td><strong>'+esc(l.name)+'</strong></td>' +
-        '<td><a href="'+safeHref(l.email,'mailto:')+'">'+esc(l.email)+'</a></td>' +
-        '<td><a href="'+safeHref(l.phone,'tel:')+'">'+esc(l.phone)+'</a></td>' +
-        '<td>'+esc(l.destination)+'</td><td>'+esc(l.purpose)+'</td>' +
-        '<td>'+esc(l.package||'—')+'</td><td>'+esc(l.source)+'</td></tr>';
-    }).join('');
-    empty.hidden = list.length > 0;
-    document.getElementById('leadTableWrap').style.display = all.length ? '' : 'none';
-  }
-  function load(){ try { const v = JSON.parse(localStorage.getItem('visalade_leads')||'[]'); all = Array.isArray(v) ? v : []; } catch(e){ all=[]; } render(); }
-  search.addEventListener('input', render);
-  document.getElementById('exportCsv').addEventListener('click', () => {
-    const cols = ['ref','timestamp','name','email','phone','destination','purpose','package','source','consent'];
-    const cell = v => '"'+String(v||'').replace(/^([=+\\-@])/,"'$1").replace(/"/g,'""')+'"';
-    const csv = [cols.join(','), ...all.map(l => cols.map(c => cell(l[c])).join(','))].join('\\r\\n');
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
-    a.download = 'visalade-leads-'+new Date().toISOString().slice(0,10)+'.csv';
-    a.click();
-  });
-  document.getElementById('clearLeads').addEventListener('click', () => {
-    if (confirm('Delete all leads saved in this browser?')) { localStorage.removeItem('visalade_leads'); load(); }
-  });
-  load();
-})();
-</script>
-</body></html>`;
-}
-
 const allPages = [
   ...main.map(p => ({ ...p, file: `${p.slug}.html` })),
   ...schengen.filter(([name]) => name !== 'Spain').map(([name, code, centre, label, region, note]) => ({
@@ -507,7 +432,6 @@ const indexJsonLd = JSON.stringify({
 allPages.forEach(p => fs.writeFileSync(path.join(root, p.file), landingPage(p, p.file), 'utf8'));
 spainCluster.forEach(p => fs.writeFileSync(path.join(root, p.file), spainPage(p), 'utf8'));
 Object.keys(legalMeta).forEach(f => fs.writeFileSync(path.join(root, f), legalPage(f), 'utf8'));
-fs.writeFileSync(path.join(root, 'leads.html'), leadsPage(), 'utf8');
 
 const today = new Date().toISOString().slice(0, 10);
 const sitemapEntries = [
@@ -517,8 +441,8 @@ const sitemapEntries = [
   ...allPages.map(p => ({ file: p.file, priority: '0.8', changefreq: 'monthly' })),
   ...Object.keys(legalMeta).map(f => ({ file: f, priority: '0.5', changefreq: 'yearly' }))
 ];
-fs.writeFileSync(path.join(root, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /leads.html\nDisallow: /tools/\n\nSitemap: ${SITE}/sitemap.xml\n`, 'utf8');
+fs.writeFileSync(path.join(root, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /tools/\n\nSitemap: ${SITE}/sitemap.xml\n`, 'utf8');
 const urls = sitemapEntries.map(e =>
   `  <url>\n    <loc>${SITE}/${e.file === 'index.html' ? '' : e.file}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${e.changefreq}</changefreq>\n    <priority>${e.priority}</priority>\n  </url>`).join('\n');
 fs.writeFileSync(path.join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`, 'utf8');
-console.log(`Generated ${allPages.length} landing pages, ${spainCluster.length} Spain flagship pages, 3 legal pages, leads.html, robots.txt and sitemap.xml (${sitemapEntries.length} indexed URLs).`);
+console.log(`Generated ${allPages.length} landing pages, ${spainCluster.length} Spain flagship pages, 3 legal pages, robots.txt and sitemap.xml (${sitemapEntries.length} indexed URLs).`);

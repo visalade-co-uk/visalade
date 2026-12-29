@@ -14,7 +14,6 @@ A self-contained, fast, lead-focused website for **Visalade Limited** (`visalade
 | `*-schengen-visa.html` (29) | Dedicated SEO landing page per Schengen country with flag, country-specific copy and pre-filled enquiry form |
 | `usa-visa.html`, `canada-visa.html`, `australia-visa.html` | Dedicated SEO landing pages for USA, Canada & Australia |
 | `terms-and-conditions.html`, `privacy-policy.html`, `refund-policy.html` | UK-consultancy legal pages matching the real brand |
-| `leads.html` | Private lead inbox (localStorage) with search & CSV export — `noindex` |
 | `style.css` / `script.js` | Design system, animations, form validation & lead capture |
 | `assets/flags/*.svg` | 33 local vector country flags |
 | `assets/fonts/` | Local Space Grotesk variable font |
@@ -29,18 +28,17 @@ A self-contained, fast, lead-focused website for **Visalade Limited** (`visalade
 
 1. **Every flag card** (4 featured + 29 Schengen + service CTAs + package buttons) opens the quick form with the destination pre-selected.
 2. The form asks only for **purpose, name, WhatsApp/mobile, email, consent** — roughly 20 seconds.
-3. On submit: generates a reference (`VSL-xxxx`), posts JSON to `LEAD_ENDPOINT` if configured, saves a backup in `localStorage` (`visalade_leads`), and shows a confirmation with enquiry summary and a pre-filled WhatsApp fast-track link.
-4. View/export saved leads at **`leads.html`**.
+3. On submit: generates a reference (`VSL-xxxx`), posts JSON to `LEAD_ENDPOINT`, saves a local backup in `localStorage` (`visalade_leads`), and shows a confirmation with enquiry summary and a pre-filled WhatsApp fast-track link. If remote delivery fails, the visitor's typed details are kept and they are prompted to retry or use WhatsApp.
 
-### Connect leads to your inbox or CRM (required before going live)
+### Email delivery to info@visalade.co.uk (configured)
 
-Open `script.js` and set the endpoint near the top:
+Open `script.js` — `LEAD_ENDPOINT` is set to FormSubmit's AJAX endpoint for `info@visalade.co.uk`:
 
 ```js
-const LEAD_ENDPOINT = 'https://formspree.io/f/YOUR_FORM_ID';
+const LEAD_ENDPOINT = 'https://formsubmit.co/ajax/info@visalade.co.uk';
 ```
 
-Any service accepting JSON POST works — **Formspree**, **Web3Forms**, **Make.com**, **Zapier**, **n8n**, or your own server. Payload:
+Submissions are sent with `_replyto` set to the client's email and `_template: 'table'`. On first use, FormSubmit sends a one-time activation email to `info@visalade.co.uk` — click **Activate** once (submissions made before activation are held and delivered once confirmed). To use Formspree, Web3Forms, Make, Zapier, or your own server instead, replace `LEAD_ENDPOINT`. Core lead fields:
 
 ```json
 {
@@ -78,7 +76,7 @@ Upload the root folder's contents to your web host's public root (FTP / cPanel /
 - Content Security Policy (`<meta>` plus `.htaccess` / `_headers`), HSTS, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `frame-ancestors 'none'`.
 - Every external link uses `rel="noopener noreferrer"`; zero external scripts, stylesheets or fonts.
 - Anti-spam form protection: honeypot field, minimum fill time, email/phone/name validation, length caps and duplicate-submit lock.
-- `leads.html` is `noindex` and disallowed in `robots.txt`; for live use, uncomment the password-protection block in `.htaccess` and set `LEAD_ENDPOINT` in `script.js`.
+- Enquiries are emailed via FormSubmit (`LEAD_ENDPOINT` in `script.js`); the former public `leads.html` page has been removed.
 
 ### SEO already applied
 
@@ -89,7 +87,7 @@ Upload the root folder's contents to your web host's public root (FTP / cPanel /
 
 ```bash
 node tools/generate-flags.js       # regenerate 33 SVG flags (if needed)
-node tools/generate-pages.js       # regenerate 32 landing pages, 3 legal pages, leads.html, robots.txt & sitemap.xml
+node tools/generate-pages.js       # regenerate 32 landing pages, 3 legal pages, robots.txt & sitemap.xml
 node tools/check-links.js          # verify all internal links & assets
 node tools/audit-icons.js          # verify icon sprite references
 node tools/audit.js                # SEO, security & form hygiene audit

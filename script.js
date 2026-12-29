@@ -2,10 +2,9 @@
    VISALADE — Interactions & Lead Capture
    ========================================================= */
 (function () {
-  /* Optional: set this to your Formspree / Web3Forms / Make / custom endpoint
-     to send leads straight to your inbox or CRM. Leave empty to store leads
-     locally in this browser (view & export at leads.html). */
-  const LEAD_ENDPOINT = '';
+  /* Enquiries are emailed via FormSubmit to info@visalade.co.uk
+     (which forwards to visalade.co.uk@gmail.com). */
+  const LEAD_ENDPOINT = 'https://formsubmit.co/ajax/info@visalade.co.uk';
   const WHATSAPP_NUMBER = '447853641567';
   const MAX_LEADS = 500;
   const MIN_FILL_MS = 1500; // Anti-bot: ignore instant automated submissions
@@ -393,21 +392,53 @@
       let remoteFailed = false;
       try {
         if (LEAD_ENDPOINT) {
+          const payload = {
+            name: lead.name,
+            email: lead.email,
+            _replyto: lead.email,
+            'Phone / WhatsApp': lead.phone,
+            'Destination': lead.destination,
+            'Visa purpose': lead.purpose,
+            'Package': lead.package || 'Not specified',
+            'Enquiry reference': lead.ref,
+            'Source': lead.source,
+            'Page URL': window.location.href,
+            'Consent to contact': lead.consent,
+            'Submitted (UK time)': new Date().toLocaleString('en-GB', { timeZone: 'Europe/London' }),
+            _subject: `New visa enquiry: ${lead.destination} (${lead.ref})`,
+            _template: 'table',
+            _captcha: 'false',
+            _url: window.location.href
+          };
           const res = await fetch(LEAD_ENDPOINT, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify(lead)
+            body: JSON.stringify(payload)
           });
-          if (!res.ok) throw new Error('Endpoint returned ' + res.status);
+          const data = await res.json().catch(() => null);
+          const msg = (data && data.message) ? String(data.message) : '';
+          /* FormSubmit holds submissions until one-time activation — don't treat that hold as a failure */
+          const awaitingActivation = res.ok && /needs Activation/i.test(msg);
+          if (!res.ok || (!awaitingActivation && data && String(data.success) === 'false')) {
+            throw new Error('Endpoint returned ' + res.status + (msg ? ': ' + msg : ''));
+          }
         }
       } catch (err) {
         remoteFailed = true;
-        console.warn('Remote lead endpoint unavailable — saved locally.', err);
+        console.warn('Remote lead delivery failed.', err);
+      }
+
+      btn.disabled = false;
+      btn.innerHTML = original;
+      submitting = false;
+
+      if (remoteFailed) {
+        /* Keep the visitor's typed details so they can retry or use WhatsApp */
+        showToast('Could not send right now — please try again, or tap our WhatsApp button to reach us directly.');
+        return;
       }
 
       saveLead(lead);
-      btn.disabled = false;
-      btn.innerHTML = original;
       form.reset();
       form.dataset.loaded = String(Date.now());
       $$('.chip', form).forEach((c, i) => {
@@ -415,13 +446,11 @@
         c.setAttribute('aria-pressed', String(i === 0));
       });
       $('input[name="purpose"]', form).value = 'Tourism / Holiday';
-      submitting = false;
 
-      if (remoteFailed) showToast('Saved on this device — please contact us on WhatsApp so we receive your enquiry.');
       if (form === modalForm) {
         showSuccess(lead);
       } else {
-        showToast(`Enquiry logged — Ref #${lead.ref}. A specialist will contact you shortly.`);
+        showToast(`Thank you — your enquiry (Ref #${lead.ref}) has been sent. A specialist will contact you shortly.`);
         form.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
     });

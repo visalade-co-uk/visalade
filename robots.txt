@@ -1,6 +1,5 @@
 User-agent: *
 Allow: /
-Disallow: /leads.html
 Disallow: /tools/
 
 Sitemap: https://www.visalade.co.uk/sitemap.xml
