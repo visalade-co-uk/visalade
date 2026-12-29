@@ -4,7 +4,6 @@
 const fs = require('fs');
 const path = require('path');
 const root = path.join(__dirname, '..');
-const archive = path.join(root, 'design-a-concierge');
 
 const schengen = [
   ['Austria','at','VFS Global','Austrian consulate','central'],
@@ -186,7 +185,7 @@ const legalMeta = {
 
 function legalPage(file) {
   const [title, desc, kicker] = legalMeta[file];
-  const src = fs.readFileSync(path.join(archive, file), 'utf8');
+  const src = fs.readFileSync(path.join(root, file), 'utf8');
   const body = (src.match(/<div class="legal-body">([\s\S]*?)<\/div>\s*<footer/) || [])[1];
   if (!body) throw new Error('Could not extract legal body from ' + file);
   const h1 = title.split(' | ')[0];

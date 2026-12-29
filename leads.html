@@ -3,39 +3,37 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Lead Inbox | Visalade</title>
-<meta name="robots" content="noindex,nofollow">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A1526'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23C9A24B' stroke-width='3'/%3E%3Cpath d='M32 14v36M14 32h36' stroke='%23C9A24B' stroke-width='2.5'/%3E%3C/svg%3E">
+<meta name="description" content="Private admin lead inbox.">
+<meta name="theme-color" content="#E6402B">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23E6402B'/%3E%3Cpath d='M14 14h10l8 24 8-24h10L37 52H27z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/fonts/fonts.css">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css"><meta name="robots" content="noindex,nofollow">
 <style>
 .inbox-bar{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.5rem}
-.inbox-search{padding:.7rem 1rem;border:1px solid var(--line);border-radius:10px;min-width:260px;font-size:.9rem}
+.inbox-search{padding:.65rem .85rem;border:2px solid var(--ink);background:var(--white);min-width:260px;font-size:.88rem;outline:none}
 .inbox-actions{display:flex;gap:.6rem;flex-wrap:wrap}
-.inbox-table{width:100%;min-width:820px}
-.inbox-empty{text-align:center;padding:4rem 1rem;color:var(--muted)}
-.badge{display:inline-block;background:rgba(201,162,75,.16);color:#8A6A22;padding:.25rem .6rem;border-radius:6px;font-size:.74rem;font-weight:700}
-.setup-note{background:var(--ivory);border:1px solid var(--line);border-left:3px solid var(--gold);padding:1.2rem 1.4rem;border-radius:0 12px 12px 0;margin-bottom:2rem;font-size:.86rem;color:var(--muted)}
-.setup-note code{background:var(--navy);color:var(--gold-light);padding:.15rem .45rem;border-radius:4px;font-size:.82rem}
+.inbox-table{width:100%;min-width:860px}
+.inbox-empty{text-align:center;padding:4rem 1rem;color:var(--muted);font-weight:600}
+.badge{display:inline-block;background:var(--ink);color:var(--white);padding:.22rem .5rem;font-family:var(--mono);font-size:.7rem;font-weight:700}
+.setup-note{background:var(--white);border:2px solid var(--ink);border-left:6px solid var(--red);padding:1.1rem 1.3rem;margin-bottom:2rem;font-size:.85rem;color:var(--muted);box-shadow:4px 4px 0 var(--ink)}
+.setup-note code{background:var(--ink);color:var(--red);padding:.12rem .4rem;font-family:var(--mono);font-size:.82rem}
 .setup-note strong{color:var(--ink)}
 </style>
 </head>
 <body id="top">
 <nav class="navbar"><div class="container nav-inner">
-<a href="index.html" class="brand"><svg class="brand-mark" viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="currentColor"/><circle cx="24" cy="24" r="15" fill="none" stroke="#C9A24B" stroke-width="2"/><path d="M24 9v30M9 24h30" stroke="#C9A24B" stroke-width="2"/><circle cx="24" cy="24" r="4" fill="#C9A24B"/></svg><span>VISALADE<span class="brand-dot">.</span></span></a>
+<a href="index.html" class="brand"><svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" fill="#E6402B" stroke="#121212" stroke-width="3"/><path d="M11 12h8l5 17 5-17h8L30 37H18z" fill="#FFFFFF"/></svg><span>VISALADE<span class="brand-dot">.</span></span></a>
 <ul class="nav-links"><li><a href="index.html">Website</a></li><li><a href="index.html#destinations">Destinations</a></li></ul>
-<div class="nav-actions"><a class="btn btn-gold btn-sm" href="index.html#apply">Free Route Check</a></div>
-</div></nav>
-<div class="page-hero"><div class="container"><span class="kicker kicker-light">Private · Admin</span><h1>Lead Inbox</h1><p>Enquiries captured on this browser. Connect a live endpoint in <code>script.js</code> (LEAD_ENDPOINT) to deliver every lead directly to your email or CRM.</p></div></div>
+<div class="nav-actions"><a class="btn btn-red btn-sm" href="index.html#apply">Free Route Check</a></div></div></nav>
+<div class="page-hero"><div class="container"><span class="kicker">Private / Admin</span><h1>Lead Inbox</h1><p>Enquiries captured on this browser. Connect a live endpoint in <code>script.js</code> (LEAD_ENDPOINT) to deliver every lead directly to your email or CRM.</p></div></div>
 <div class="container" style="padding:3rem 0 5rem">
-  <div class="setup-note">
-    <strong>Going live:</strong> Open <code>script.js</code>, set <code>LEAD_ENDPOINT</code> to your Formspree / Web3Forms / Make / Zapier webhook URL. Leads are posted as JSON and also saved here as a backup. See <code>README.md</code> for a 2-minute setup guide.
-  </div>
+  <div class="setup-note"><strong>Going live:</strong> Open <code>script.js</code>, set <code>LEAD_ENDPOINT</code> to your Formspree / Web3Forms / Make / Zapier webhook URL. Leads are posted as JSON and also saved here as a backup. See <code>README.md</code> for a 2-minute setup guide.</div>
   <div class="inbox-bar">
-    <div><span class="kicker kicker-dark">Captured Enquiries</span><h2 style="color:var(--navy);font-size:1.8rem"><span id="leadCount">0</span> leads</h2></div>
+    <div><span class="kicker kicker-dark">Captured Enquiries</span><h2 style="color:var(--ink);font-size:2rem;margin-top:.3rem"><span id="leadCount">0</span> leads</h2></div>
     <div class="inbox-actions">
       <input class="inbox-search" id="leadSearch" type="search" placeholder="Filter by name, destination, email…">
-      <button class="btn btn-dark btn-sm" id="exportCsv"><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#download"/></svg> Export CSV</button>
-      <button class="btn btn-outline btn-sm" id="clearLeads"><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#trash"/></svg> Clear</button>
+      <button type="button" class="btn btn-ink btn-sm" id="exportCsv"><svg class="ico " aria-hidden="true"><use href="assets/icons.svg#file-circle-check"/></svg> Export CSV</button>
+      <button type="button" class="btn btn-white btn-sm" id="clearLeads"><svg class="ico " aria-hidden="true"><use href="assets/icons.svg#xmark"/></svg> Clear</button>
     </div>
   </div>
   <div class="table-wrap" id="leadTableWrap">
@@ -43,10 +41,11 @@
       <thead><tr><th>Ref</th><th>Date</th><th>Name</th><th>Email</th><th>Phone</th><th>Destination</th><th>Purpose</th><th>Package</th><th>Source</th></tr></thead>
       <tbody id="leadRows"></tbody>
     </table>
-    <div class="inbox-empty" id="leadEmpty" hidden>No leads captured in this browser yet. <a href="index.html#apply" style="color:var(--gold);font-weight:600;text-decoration:underline">Submit a test enquiry</a> to see it here.</div>
+    <div class="inbox-empty" id="leadEmpty" hidden>No leads captured in this browser yet. <a href="index.html#apply" style="color:var(--red);font-weight:700;text-decoration:underline">Submit a test enquiry</a> to see it here.</div>
   </div>
 </div>
 <footer class="footer"><div class="container"><div class="footer-bottom"><span>© 2026 Visalade Limited · Private admin page (not indexed)</span><a href="index.html">← Back to website</a></div></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 (function(){
   const rows = document.getElementById('leadRows');
@@ -59,17 +58,14 @@
     const q = (search.value||'').toLowerCase();
     const list = all.filter(l => Object.values(l).join(' ').toLowerCase().includes(q));
     count.textContent = all.length;
-    rows.innerHTML = list.map(l => `<tr>
-      <td><span class="badge">${esc(l.ref)}</span></td>
-      <td>${new Date(l.timestamp).toLocaleString('en-GB')}</td>
-      <td><strong>${esc(l.name)}</strong></td>
-      <td><a href="mailto:${esc(l.email)}">${esc(l.email)}</a></td>
-      <td><a href="tel:${esc(l.phone)}">${esc(l.phone)}</a></td>
-      <td>${esc(l.destination)}</td>
-      <td>${esc(l.purpose)}</td>
-      <td>${esc(l.package||'—')}</td>
-      <td>${esc(l.source)}</td>
-    </tr>`).join('');
+    rows.innerHTML = list.map(l => '<tr>' +
+      '<td><span class="badge">'+esc(l.ref)+'</span></td>' +
+      '<td>'+new Date(l.timestamp).toLocaleString('en-GB')+'</td>' +
+      '<td><strong>'+esc(l.name)+'</strong></td>' +
+      '<td><a href="mailto:'+esc(l.email)+'">'+esc(l.email)+'</a></td>' +
+      '<td><a href="tel:'+esc(l.phone)+'">'+esc(l.phone)+'</a></td>' +
+      '<td>'+esc(l.destination)+'</td><td>'+esc(l.purpose)+'</td>' +
+      '<td>'+esc(l.package||'—')+'</td><td>'+esc(l.source)+'</td></tr>').join('');
     empty.hidden = list.length > 0;
     document.getElementById('leadTableWrap').style.display = all.length ? '' : 'none';
   }
