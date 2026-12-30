@@ -70,7 +70,9 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const ico = (name, cls = '') => `<svg class="ico ${cls}" aria-hidden="true"><use href="assets/icons.svg#${name}"/></svg>`;
 const brandMark = `<svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#E6402B"/><path d="M14 14h10l8 24 8-24h10L37 52H27z" fill="#FFFFFF"/></svg>`;
 const CSP = "default-src 'self'; img-src 'self' data:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' https:; form-action 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'";
-const FAVICONS = `<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23E6402B'/%3E%3Cpath d='M14 14h10l8 24 8-24h10L37 52H27z' fill='%23fff'/%3E%3C/svg%3E">
+const FAVICONS = `<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="assets/favicon.png" type="image/png" sizes="128x128">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23E6402B'/%3E%3Cpath d='M14 14h10l8 24 8-24h10L37 52H27z' fill='%23fff'/%3E%3C/svg%3E" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">`;
 
 function head({ title, desc, file = '', jsonLd = '', noindex = false, extra = '', ogImage = 'assets/og-image.png' }) {
@@ -156,6 +158,8 @@ function landingJsonLd(p, file, title, desc) {
           '@type': 'LegalService',
           name: 'Visalade Limited',
           url: SITE + '/',
+          logo: SITE + '/assets/logo.png',
+          image: SITE + '/assets/logo.png',
           telephone: '+44 7853 641567',
           email: 'info@visalade.co.uk',
           address: { '@type': 'PostalAddress', streetAddress: '71–75 Shelton Street, Covent Garden', addressLocality: 'London', postalCode: 'WC2H 9JQ', addressCountry: 'GB' },
@@ -272,6 +276,8 @@ function spainJsonLd(p) {
           '@type': 'LegalService',
           name: 'Visalade Limited',
           url: SITE + '/',
+          logo: SITE + '/assets/logo.png',
+          image: SITE + '/assets/logo.png',
           telephone: '+44 7853 641567',
           email: 'info@visalade.co.uk',
           address: { '@type': 'PostalAddress', streetAddress: '71–75 Shelton Street, Covent Garden', addressLocality: 'London', postalCode: 'WC2H 9JQ', addressCountry: 'GB' },
@@ -409,6 +415,8 @@ const indexJsonLd = JSON.stringify({
       '@type': 'LegalService',
       name: 'Visalade Limited',
       url: SITE + '/',
+      logo: SITE + '/assets/logo.png',
+      image: SITE + '/assets/logo.png',
       telephone: '+44 7853 641567',
       email: 'info@visalade.co.uk',
       description: 'Private UK travel and visa assistance consultancy preparing Schengen (29 countries), USA, Canada and Australia visa applications.',
